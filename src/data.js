@@ -15,9 +15,9 @@ export function syncRolesFromState(s){Object.keys(ROLES).forEach(k=>delete ROLES
 
 export function teamUsed(id){const sets=[...Object.values(runtime.state.templates||{}),...(runtime.state.plans||[])];return sets.some(d=>(d.tasks||[]).some(t=>t.r===id||(t.own||[]).includes(id)))}
 
-export const STORE='promo-planner-v2';
+export const STORE='test-promo-planner-v2';
 
-export const LEFT_STORE='promo-planner-left-width';
+export const LEFT_STORE='test-promo-planner-left-width';
 
 export const savedLeftWidth=Math.max(260,Math.min(760,Number(localStorage.getItem(LEFT_STORE))||390));
 
@@ -25,7 +25,7 @@ document.documentElement.style.setProperty('--left',savedLeftWidth+'px');
 
 export const clone=o=>JSON.parse(JSON.stringify(o));
 
-export const USER_STORE='promo-planner-user-v1';
+export const USER_STORE='test-promo-planner-user-v1';
 
 export function briefValue(v,field=''){if(Array.isArray(v)){if(field==='own')return v.map(x=>ROLES[x]||x).join(' + ')||'—';if(field==='deps')return `${v.length} завис.`;if(field==='subtasks')return v.map(x=>x.name+(x.done?' ✓':'')).join('; ')||'—';return v.join(', ')||'—'}if(v===undefined||v===null||v==='')return '—';if(typeof v==='boolean')return v?'Да':'Нет';return String(v)}
 
