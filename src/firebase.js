@@ -9,13 +9,13 @@ export { getFirestore, doc, getDoc, setDoc, onSnapshot };
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
 export { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged };
 
-export const firebaseConfig = {
-  apiKey: "AIzaSyCc-kyFE50l-5DT_ZciBSkFtFJIccP4BKA",
-  authDomain: "promo-planner-fc38a.firebaseapp.com",
-  projectId: "promo-planner-fc38a",
-  storageBucket: "promo-planner-fc38a.firebasestorage.app",
-  messagingSenderId: "272063499726",
-  appId: "1:272063499726:web:c7dd8aa6dcc0992ae0af9f"
+const firebaseConfig = {
+  apiKey: "AIzaSyDiJD8l_M4KZG5YTwTBZYS22CgksCNAYgo",
+  authDomain: "promo-planner-test.firebaseapp.com",
+  projectId: "promo-planner-test",
+  storageBucket: "promo-planner-test.firebasestorage.app",
+  messagingSenderId: "94268683587",
+  appId: "1:94268683587:web:1822be3dbacc873132ebf6"
 };
 
 export const firebaseApp = initializeApp(firebaseConfig);
