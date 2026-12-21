@@ -1,3 +1,5 @@
+import { recordAssigneeChanges } from './assignees.js';
+import { addHistoryEntry } from './data.js';
 import { runtime } from './runtime.js';
 import { ensureTeamCatalog, STORE, recordTemplateChanges, clone } from './data.js';
 import { ensureUserName } from './auth.js';
@@ -15,7 +17,7 @@ export function setSyncStatus(text, kind="ok"){
 export function save(s=runtime.state){
   ensureTeamCatalog(s);
   let prev=null;try{prev=JSON.parse(localStorage.getItem(STORE)||'null')}catch{}
-  if(!runtime.cloudApplying){ensureUserName();recordTemplateChanges(prev,s)}
+  if(!runtime.cloudApplying){ensureUserName();recordTemplateChanges(prev,s);recordAssigneeChanges(prev,s,addHistoryEntry)}
   localStorage.setItem(STORE,JSON.stringify(s));
   if(runtime.cloudApplying||!runtime.cloudReady)return;
   clearTimeout(runtime.cloudSaveTimer);

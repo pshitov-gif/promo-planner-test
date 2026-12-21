@@ -10,3 +10,69 @@
 .canvasPalette{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.canvasBlock{border:1px solid #ded9e8;border-radius:10px;padding:12px;margin:12px 0}.canvasBar{display:flex;align-items:center;gap:5px;color:#7000ff;font-size:12px;margin-bottom:8px}.canvasPreview{border:1px solid #e4dff0;border-radius:10px;padding:16px;margin:12px 0;background:var(--card)}.canvasDoc h2{font-size:22px;margin:22px 0 12px}.canvasDoc h3{font-size:17px;margin:18px 0 10px}.canvasDoc td input{min-width:100px;width:100%}.canvasDoc th{text-align:left;font-size:12px}.canvasDoc td{padding:3px}.canvasDoc hr{border:0;border-top:1px solid #ddd;margin:20px 0}
 /* Canvas editor: settings and document preview are separate modes. */
 .cvHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--line)}.cvHeader h2{margin:0;font-size:21px}.cvIcon{width:17px;height:17px;flex:none;vertical-align:middle}.cvToggle,.cvIconBtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}.canvasBlock{background:#f7f7fa;border:1px solid #dedee7;padding:14px;margin:10px 0;border-radius:10px}.canvasBar{color:#54505e;font-weight:650;margin-bottom:12px;gap:8px}.cvGrip{cursor:grab;color:#92909b}.canvasBar .cvIconBtn{background:transparent;border:0;padding:5px;color:#686471}.canvasBar .cvIconBtn:hover{background:#e9e5f1;color:#7000ff}.canvasBar .cvDelete:hover{color:#b42318;background:#feeceb}.canvasBar .cvIconBtn:disabled{opacity:.3;cursor:default}.canvasBlock .field input,.canvasBlock .field textarea{background:#fff;border-color:#d9d8e1}.canvasBlock textarea[data-label]{min-height:38px;resize:vertical}.canvasBlock textarea[data-label][rows="3"]{min-height:76px}.cvAdd{margin:14px 0}.cvAdd summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed #b9a5db;border-radius:9px;padding:12px;color:#7000ff;background:#faf8ff;font-weight:650;cursor:pointer}.cvAdd summary::-webkit-details-marker{display:none}.cvAdd summary span{margin-left:auto}.cvAdd .canvasPalette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#fff;border:1px solid #dedee7;border-radius:9px;padding:8px;margin:6px 0}.cvAdd .canvasPalette .btn{display:flex;align-items:center;gap:9px;text-align:left;border:0;background:transparent;padding:10px;color:#36333e}.cvAdd .canvasPalette .btn:hover{background:#f2edff;color:#7000ff}.cvDocTitle{font-size:24px!important;margin:18px 0!important}.canvasPreview{background:#fff;border-color:#e1e1e8;padding:22px}.canvasDoc .field input,.canvasDoc .field textarea{border-color:#d5d5df;background:#fff}@media(max-width:520px){.cvAdd .canvasPalette{grid-template-columns:1fr}.cvHeader{flex-wrap:wrap}}
+
+/* Compact planner, isolated from the materials and document-builder views. */
+.app.editorApp{max-width:none;width:100%;height:100vh;height:100dvh;padding:10px 14px 8px;display:flex;flex-direction:column}
+.plannerEditor{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column}
+.plannerEditor .top{flex:none;gap:8px;margin-bottom:5px;min-height:32px}
+.plannerEditor .brand{font-size:18px;line-height:1.2;min-width:0}
+.plannerEditor .brand .renameTitle{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.plannerEditor .top>.small{max-width:180px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.plannerEditor .btn{padding:5px 9px;border-radius:7px;font-size:12px;white-space:nowrap}
+.plannerEditor .iconbtn{width:30px;height:30px;padding:0}
+.editorInfo{display:flex;align-items:center;gap:7px;flex:none;min-width:0}
+.editorInfo .sub{margin:0;font-size:12px;line-height:1.3}
+.plannerEditor .toolbar{flex:none;gap:6px;margin:7px 0 6px;font-size:12px;row-gap:5px}
+.plannerEditor .search,.personFilter{background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 7px;height:30px;min-width:0;width:160px;font-size:12px;color:var(--text)}
+.personFilter{width:148px;max-width:100%}
+.plannerEditor .teamFilter summary{padding:5px 8px;border-radius:7px}
+.plannerEditor .seg button{padding:5px 8px}
+.plannerEditor .simBox{padding:0 3px;gap:3px;border-radius:7px}
+.plannerEditor .simBox input{font-size:12px}
+.mineBtn.on{background:var(--accent2);border-color:#c8c0ff;color:var(--accent);font-weight:650}
+.mineBtn:disabled{opacity:.5;cursor:not-allowed}
+.plannerEditor .gantt,.plannerEditor .tableWrap{flex:1;min-height:0;max-height:none;min-width:0;border-radius:9px}
+.gantt .gHead{height:34px;min-height:34px}
+.gantt .gHead .gLeft{display:flex;align-items:center;padding:0 8px}
+.gantt .gHead .stageHeader{width:100%;font-size:12px;min-width:0}
+.gantt .gAxis{height:33px}
+.gantt .gHead .tick{padding-top:8px}
+.gantt .gRow{height:28px;min-height:28px}
+.gantt .gGroup{height:30px;min-height:30px}
+.gantt .gRow .gLeft{padding:0 7px;display:flex;align-items:center;gap:5px;min-height:0;white-space:nowrap;line-height:1.1;overflow:hidden}
+.gantt .gTrack{flex:none}
+.gantt .gGroup .gLeft{background:#edeef2;font-weight:700}
+.gantt .gGroup .gTrack{background:#f5f5f7}
+.gantt .gGroup .gLeft .groupToggle{margin-left:0}
+.gantt .gRow .groupToggle,.gantt .toggleBlank{width:16px;height:18px;flex:0 0 16px;font-size:10px}
+.gantt .gRow .drag{width:12px;flex:0 0 12px;font-size:11px}
+.gantt .gRow .checkDone{width:13px;height:13px;flex:0 0 13px;margin:0;accent-color:var(--accent)}
+.gantt .rowName{flex:1 1 0;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;cursor:pointer}
+.gantt .rowName:hover{text-decoration:underline}
+.gantt .rowDates{flex:0 0 86px;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#626777;font-size:10.5px;font-weight:500;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.personBadge{display:inline-flex;align-items:center;gap:3px;min-width:0;color:#666279;font-size:11px;font-weight:500;white-space:nowrap;vertical-align:middle}
+.gantt .personBadge{flex:0 1 96px;max-width:96px;min-width:25px;justify-content:flex-end}
+.personName{overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap}
+.personMore{flex:none;background:#ece9f6;color:#63558f;padding:2px 3px;border-radius:3px;font-size:10px;line-height:1}
+.gantt .rowProgress{flex:0 0 33px;text-align:right;font-size:10.5px;font-weight:650;color:#626777;font-variant-numeric:tabular-nums}
+.gantt .subRow{height:24px;min-height:24px!important}
+.gantt .subRow .gLeft,.gantt .subRow .gTrack{min-height:0;background:#fafbfc}
+.gantt .subRow .gLeft{padding-left:39px}
+.gantt .subIndent{flex:none;color:#a1a5ae;font-size:12px}
+.gantt .subRow .rowName{font-size:11px;font-weight:400}
+.gantt .bar{height:16px;top:5px;border-radius:4px}
+.gantt .barLabel{top:1px;font-size:10px}
+.gantt .bar .handle{height:22px}
+.gantt .groupSummary{height:15px;top:7px;border-radius:4px}
+.gantt .todayLine:before{content:none}
+.gantt .gHead .todayLine:before{content:'Сегодня';top:19px;line-height:1;font-size:9px}
+.gantt .gRow .gLeft:focus-within{z-index:11}
+.subtaskEditRow{border:1px solid var(--line);background:#fafbfc;padding:8px;border-radius:8px;margin:6px 0}
+.subtaskEditTop{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.subtaskEditTop>input{flex:1;min-width:0}
+.subtaskEditTop .check{white-space:nowrap}
+.subtaskEditRow .field{margin:0 0 4px}
+.assigneeField input{width:100%}
+[data-edit-sub]{cursor:pointer}
+@media(max-width:850px){.app.editorApp{padding:8px}.plannerEditor .top{flex-wrap:wrap}.editorInfo{flex-wrap:wrap}.plannerEditor .syncStatus{font-size:10px}.plannerEditor .search{width:120px}.personFilter{width:126px}}
+.gantt .noRows .gLeft{color:var(--muted);font-size:12px;font-weight:400}
