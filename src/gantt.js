@@ -1,42 +1,70 @@
-import { assigneeBadge, assigneeFilterActive, directlyAssigned, visibleSubtasks, groupRange, dateBadge, rangeText } from './assignees.js';
+import { assigneeFilterActive, directlyAssigned, visibleSubtasks, groupRange, dateBadge, rangeText } from './assignees.js';
 import { visibleTasks } from './table.js';
 import { runtime } from './runtime.js';
-import { calendarBase, effectiveRange, daysBetween, localISODate, addDays, nonWorkInfo, fmtAxisDate, tLabel } from './calendar.js';
+import { calendarBase, effectiveRange, daysBetween, localISODate, addDays, nonWorkInfo, parseISO, tLabel } from './calendar.js';
 import { esc, groupProgress, taskProgress } from './utils.js';
 import { ROLE_COL } from './data.js';
+import { responsibility, groupTeams, teamIds, statusControl, statusOf, groupStatus, compactProgress, commentButton, targetKey, late, hardstopGroups, STATUSES, isHardstop } from './planner-meta.js';
 
+function toggle(id,collapsed,kind){return `<button type=button class="groupToggle ${collapsed?'isCollapsed':''}" data-toggle-${kind}="${esc(id)}" aria-label="${collapsed?'Развернуть':'Свернуть'}" aria-expanded="${!collapsed}"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 4.5 3 3 3-3"/></svg></button>`}
+function rowMeta(item,key,r,d,p,teams,computed=null,lateFlag=late(item,d,r)){
+  return dateBadge(r,d,key.startsWith('sub|'))+responsibility(item,teams)+statusControl(item,key,computed,lateFlag)+compactProgress(p)+commentButton(item,key);
+}
+function hardstopDots(tasks,d,min,day,g){
+  return hardstopGroups(tasks,d).map(([end,ts])=>{
+    const details=ts.map(t=>t.name+' · '+rangeText({os:end,oe:end},d,true)+' · '+STATUSES[statusOf(t)]).join('\n');
+    const statuses=ts.map(statusOf),s=statuses.includes('blocked')?'blocked':statuses.every(x=>x==='done')?'done':statuses.includes('review')?'review':'todo';
+    return `<button type=button class="hardstopDot st-${s}" style="left:${(end-min+.5)*day}px" data-expand-hardstops="${esc(g.id)}" title="${esc(details)}" aria-label="${esc(details)}">${ts.length>1?`<span class=hardstopCount>${ts.length}</span>`:''}</button>`;
+  }).join('');
+}
 export function ganttView(d){
-  const vis=visibleTasks(d),day=Number(runtime.route.zoom||32),base=calendarBase(d),hasCalendar=!!base,collapsed=runtime.route.collapsed||{},subCollapsed=runtime.route.subCollapsed||{},isTpl=runtime.route.screen==='template';
+  const vis=visibleTasks(d),day=Number(runtime.route.zoom||32),base=calendarBase(d),hasCalendar=!!base,collapsed=runtime.route.collapsed||{},subCollapsed=runtime.route.subCollapsed||{};
   const ranges=d.tasks.map(t=>effectiveRange(t,d));
   let min=Math.min(-10,...ranges.map(r=>r.os))-5,max=Math.max(10,...ranges.map(r=>r.oe))+5;
   if(hasCalendar){const td=daysBetween(base,localISODate(new Date()));min=Math.min(min,td-2);max=Math.max(max,td+2)}
   const total=max-min+1,track=total*day;
-  let ticks='',grid='';
+  let ticks='',grid='',monthCells='',month=null;
+  const monthFmt=new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'});
+  const appendMonth=(m,end)=>{if(!m)return;monthCells+=`<div class=monthCell style="left:${(m.start-min)*day}px;width:${(end-m.start)*day}px"><span class=monthLabel>${esc(m.label)}</span></div>`};
   for(let x=min;x<=max;x++){
-    const l=(x-min)*day,week=(x-min)%7===0;let nw={nonWork:false,holiday:''},dateIso='';
-    if(hasCalendar){dateIso=addDays(base,x);nw=nonWorkInfo(dateIso);if(nw.nonWork)grid+=`<div class=nonworkBand style="left:${l}px;width:${day}px" title="${esc(nw.holiday||'Выходной')}"></div>`}
+    const l=(x-min)*day;
+    let nw={nonWork:false,holiday:''},dateIso='',week=(x-min)%7===0,dayLabel=tLabel(x);
+    if(hasCalendar){
+      dateIso=addDays(base,x);const date=parseISO(dateIso);
+      week=date.getUTCDay()===1;dayLabel=String(date.getUTCDate()).padStart(2,'0');
+      const key=dateIso.slice(0,7);
+      if(month?.key!==key){appendMonth(month,x);month={key,start:x,label:monthFmt.format(date).replace(/\sг\.$/,'')}}
+      nw=nonWorkInfo(dateIso);
+      if(nw.nonWork)grid+=`<div class=nonworkBand style="left:${l}px;width:${day}px" title="${esc(nw.holiday||'Выходной')}"></div>`;
+    }
     grid+=`<div class="dayline ${week?'week ':''}${x===0?'zero':''}" style="left:${l}px"></div>`;
-    const showLabel=day>=24||week||x===0;
-    if(showLabel){const label=hasCalendar?fmtAxisDate(dateIso):tLabel(x);ticks+=`<div class="tick ${nw.nonWork?'nonwork':''}" style="left:${l}px" title="${esc(nw.holiday||'')}">${label}</div>`}
+    if(day>=24||week||x===0||x===min)ticks+=`<div class="tick ${nw.nonWork?'nonwork':''}" style="left:${l}px;width:${day}px" title="${esc([dateIso,nw.holiday].filter(Boolean).join(' · '))}">${esc(dayLabel)}</div>`;
   }
+  appendMonth(month,max+1);
   let today='';
   if(hasCalendar){const delta=daysBetween(base,localISODate(new Date()));if(delta>=min&&delta<=max)today=`<div class=todayLine style="left:${(delta-min)*day}px"></div>`}
   let rows='';
-  d.groups.forEach(g=>{
-    const tasks=vis.filter(t=>t.groupId===g.id),isCol=!!collapsed[g.id],groupR=groupRange(g,d),gp=groupProgress(g,d);if(assigneeFilterActive()&&!tasks.length&&!directlyAssigned(g))return;
-    let summary='';if(isCol&&groupR){const gs=groupR.os,ge=groupR.oe;summary=`<div class=groupSummary style="left:${(gs-min)*day}px;width:${Math.max(day,(ge-gs+1)*day)}px" title="${esc(g.name)}: ${esc(rangeText(groupR,d,true))} · ${gp}%"></div>`}
-    rows+=`<div class="gRow gGroup" draggable=true data-drag-group="${g.id}"><div class=gLeft><button class=groupToggle data-toggle-group="${g.id}">${isCol?'▶':'▼'}</button><span class="groupClickable rowName" title="${esc(g.name)}" data-group-menu="${g.id}">${esc(g.name)}</span>${dateBadge(groupR,d)}${assigneeBadge(g)}<span class=rowProgress title="Прогресс группы">${gp}%</span></div><div class=gTrack style="width:${track}px">${grid}${today}${summary}</div></div>`;
-    if(isCol)return;
-    tasks.forEach(t=>{
+  for(const g of d.groups){
+    const tasks=vis.filter(t=>t.groupId===g.id),all=d.tasks.filter(t=>t.groupId===g.id),isCol=!!collapsed[g.id],groupR=groupRange(g,d),gp=groupProgress(g,d),gs=groupStatus(g,d);
+    if(assigneeFilterActive()&&!tasks.length&&!directlyAssigned(g))continue;
+    let summary='';
+    if(isCol&&groupR){
+      const start=groupR.os,end=groupR.oe;
+      summary=`<div class=groupSummary style="left:${(start-min+.5)*day}px;width:${Math.max(2,(end-start)*day)}px" title="${esc(g.name)}: ${esc(rangeText(groupR,d,true))} · ${gp}%"><i style="width:${gp}%"></i></div>`+hardstopDots(all,d,min,day,g);
+    }
+    rows+=`<div class="gRow gGroup" draggable=true data-drag-group="${esc(g.id)}"><div class=gLeft><div class=nameCell>${toggle(g.id,isCol,'group')}<span class="groupClickable rowName" title="${esc(g.name)}" data-group-menu="${esc(g.id)}">${esc(g.name)}</span></div>${rowMeta(g,targetKey('group',g.id),groupR,d,gp,groupTeams(g,d),gs,gs!=='done'&&all.some(t=>late(t,d,effectiveRange(t,d))))}</div><div class=gTrack style="width:${track}px">${grid}${today}${summary}</div></div>`;
+    if(isCol)continue;
+    for(const t of tasks){
       const r=effectiveRange(t,d),left=(r.os-min)*day,w=Math.max(day,(r.oe-r.os+1)*day),tp=taskProgress(t),subs=visibleSubtasks(t,g),hasSubs=subs.length>0,isSubCol=!!subCollapsed[t.id];
-      let cols=(t.own||[]).map(x=>ROLE_COL[x]||'#6c7280'),bg=cols.length>1?`linear-gradient(90deg,${cols.map((c,i)=>`${c} ${i/cols.length*100}% ${(i+1)/cols.length*100}%`).join(',')})`:(cols[0]||'#6c7280');
-      rows+=`<div class="gRow gTask" data-drop-task="${t.id}" data-group="${g.id}"><div class=gLeft><span class=drag draggable=true data-drag-task="${t.id}">⋮⋮</span>${hasSubs?`<button class=groupToggle data-toggle-sub="${t.id}">${isSubCol?'▶':'▼'}</button>`:'<span class=toggleBlank></span>'}<input class=checkDone type=checkbox data-done-task="${t.id}" ${tp===100?'checked':''} title="Отметить этап выполненным"><span data-edit="${t.id}" class="rowName ${tp===100?'doneText':''}" title="${esc(t.name)}">${esc(t.name)}</span>${dateBadge(r,d)}${assigneeBadge(t)}<span class=rowProgress title="Прогресс этапа">${tp}%</span></div><div class=gTrack style="width:${track}px">${grid}${today}<div class="bar ${tp===100?'done':''}" data-bar="${t.id}" style="left:${left}px;width:${w}px;background:${bg}"><span class="handle l" data-resize=l title="Изменить начало"></span><span class=barProgress style="width:${tp}%"></span><span class=barLabel>${esc(t.name)} · ${tp}%</span><span class="handle r" data-resize=r title="Изменить конец"></span></div></div></div>`;
+      const cols=teamIds(t).map(x=>ROLE_COL[x]||'#818796'),bg=cols.length>1?`linear-gradient(90deg,${cols.map((c,i)=>`${c} ${i/cols.length*100}% ${(i+1)/cols.length*100}%`).join(',')})`:(cols[0]||'#818796');
+      const title=esc(t.name+' · '+rangeText(r,d,true)+' · '+STATUSES[statusOf(t)]);
+      rows+=`<div class="gRow gTask" data-drop-task="${esc(t.id)}" data-group="${esc(g.id)}"><div class=gLeft><div class=nameCell><span class=drag draggable=true data-drag-task="${esc(t.id)}" title="Переместить этап">⋮⋮</span>${hasSubs?toggle(t.id,isSubCol,'sub'):'<span class=toggleBlank></span>'}<input class=checkDone type=checkbox data-done-task="${esc(t.id)}" ${tp===100?'checked':''} title="Отметить этап выполненным"><span data-edit="${esc(t.id)}" class="rowName ${tp===100?'doneText':''}" title="${esc(t.name)}">${esc(t.name)}</span>${isHardstop(t,d)?'<span class=hardstopFlag title="Хардстоп">○</span>':''}</div>${rowMeta(t,targetKey('task',t.id),r,d,tp,teamIds(t))}</div><div class=gTrack style="width:${track}px">${grid}${today}<div class="bar ${tp===100?'done':''}" data-bar="${esc(t.id)}" aria-label="${title}" style="left:${left}px;width:${w}px;background:${bg}"><span class="handle l" data-resize=l title="Изменить начало"></span><span class=barProgress style="width:${tp}%"></span><span class="handle r" data-resize=r title="Изменить конец"></span></div></div></div>`;
       if(hasSubs&&!isSubCol){
-        subs.forEach(st=>{rows+=`<div class="gRow subRow"><div class=gLeft><span class=subIndent>↳</span><input class=checkDone type=checkbox data-done-sub="${t.id}|${st.id}" ${st.done?'checked':''}><span class="rowName subTaskText ${st.done?'doneText':''}" title="${esc(st.name)}" data-edit-sub="${t.id}|${st.id}">${esc(st.name)}</span>${dateBadge(r,d,true)}${assigneeBadge(st)}<span class=rowProgress title="Выполнение">${st.done?100:0}%</span></div><div class=gTrack style="width:${track}px">${grid}${today}</div></div>`})
+        for(const st of subs)rows+=`<div class="gRow subRow"><div class=gLeft><div class=nameCell><span class=subIndent></span><input class=checkDone type=checkbox data-done-sub="${esc(t.id+'|'+st.id)}" ${st.done?'checked':''}><span class="rowName subTaskText ${st.done?'doneText':''}" title="${esc(st.name)}" data-edit-sub="${esc(t.id+'|'+st.id)}">${esc(st.name)}</span></div>${rowMeta(st,targetKey('sub',t.id,st.id),r,d,st.done?100:0,teamIds(t))}</div><div class=gTrack style="width:${track}px">${grid}${today}</div></div>`;
       }
-    })
-  });
-  if(!rows)rows=`<div class="gRow noRows"><div class=gLeft>Нет задач по выбранным фильтрам</div><div class=gTrack style="width:${track}px">${grid}${today}</div></div>`;
+    }
+  }
+  if(!rows)rows=`<div class="gRow noRows"><div class=gLeft><span>Нет задач по выбранным фильтрам</span></div><div class=gTrack style="width:${track}px">${grid}${today}</div></div>`;
   const axisHint=hasCalendar?'Календарные даты · выходные и праздники не считаются рабочими':'Сроки относительно старта промо';
-  return `<div class="panel gantt" data-day="${day}" data-min="${min}"><div class=gInner><div class=gHead><div class=gLeft><div class=stageHeader title="${axisHint}"><b class=taskEllipsis>Название · Сроки · Ответственные</b><button class=stageAdd data-act=add-task>+ Этап</button></div><span class=leftResize data-left-resize title="Потяните, чтобы изменить ширину колонки"></span></div><div class="gTrack gAxis" style="width:${track}px">${grid}${ticks}${today}</div></div>${rows}</div></div>`
+  return `<div class="panel gantt modernGantt${hasCalendar?' hasCalendar':''}" data-day="${day}" data-min="${min}"><div class=gInner><div class=gHead><div class=gLeft><div class=nameCell><span>Этап</span><button class=stageAdd data-act=add-task title="Добавить этап" aria-label="Добавить этап">+</button></div><span>Срок</span><span title="Команда — ответственные">Ответственные</span><span>Статус</span><span title="Прогресс">%</span><span></span><span class=leftResize data-left-resize title="Потяните, чтобы изменить ширину колонки"></span></div><div class="gTrack gAxis" style="width:${track}px" title="${axisHint}">${grid}${hasCalendar?`<div class=monthRow>${monthCells}</div>`:''}<div class=dayRow>${ticks}</div>${today}</div></div>${rows}</div></div>`;
 }

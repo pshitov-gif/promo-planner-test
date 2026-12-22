@@ -1,9 +1,11 @@
+import { runTransaction } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js';
+import { mergeComments, recordPlannerChanges } from './planner-meta.js';
 import { recordAssigneeChanges } from './assignees.js';
 import { addHistoryEntry } from './data.js';
 import { runtime } from './runtime.js';
 import { ensureTeamCatalog, STORE, recordTemplateChanges, clone } from './data.js';
 import { ensureUserName } from './auth.js';
-import { setDoc, getDoc, onSnapshot, CLOUD_REF } from './firebase.js';
+import { setDoc, getDoc, onSnapshot, CLOUD_REF, db } from './firebase.js';
 import { render } from './navigation.js';
 import { captureScroll, restoreScroll } from './history.js';
 
@@ -17,14 +19,15 @@ export function setSyncStatus(text, kind="ok"){
 export function save(s=runtime.state){
   ensureTeamCatalog(s);
   let prev=null;try{prev=JSON.parse(localStorage.getItem(STORE)||'null')}catch{}
-  if(!runtime.cloudApplying){ensureUserName();recordTemplateChanges(prev,s);recordAssigneeChanges(prev,s,addHistoryEntry)}
+  if(!runtime.cloudApplying){ensureUserName();recordTemplateChanges(prev,s);recordAssigneeChanges(prev,s,addHistoryEntry);recordPlannerChanges(prev,s)}
   localStorage.setItem(STORE,JSON.stringify(s));
   if(runtime.cloudApplying||!runtime.cloudReady)return;
   clearTimeout(runtime.cloudSaveTimer);
   setSyncStatus('Сохранение…','wait');
   runtime.cloudSaveTimer=setTimeout(async()=>{
     try{
-      await setDoc(CLOUD_REF,{...clone(s),_cloudUpdatedAt:Date.now()});
+      const payload=clone(s);
+      await runTransaction(db,async tx=>{const remote=await tx.get(CLOUD_REF);const merged=mergeComments(clone(payload),remote.exists()?remote.data():null);tx.set(CLOUD_REF,{...merged,_cloudUpdatedAt:Date.now()});});
       setSyncStatus('Общая база синхронизирована','ok');
     }catch(err){
       console.error('Firestore save failed',err);
@@ -52,6 +55,7 @@ export async function initCloud(){
       if(!snap.exists())return;
       const remote=snap.data(); delete remote._cloudUpdatedAt;
       if(!remote?.templates||!Array.isArray(remote?.plans))return;
+      mergeComments(remote,runtime.state);
       const incoming=JSON.stringify(remote), currentJson=JSON.stringify(runtime.state);
       if(incoming===currentJson)return;
       const pos=captureScroll();
