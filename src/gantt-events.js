@@ -9,7 +9,51 @@ import { effectiveRange, tLabel, calendarBase, syncTaskEnd, addDays, workDaysBet
 import { esc } from './utils.js';
 import { editModal } from './dialogs.js';
 
-export function bindColumnResize(){const h=document.querySelector('[data-left-resize]');if(!h)return;const saved=Number(localStorage.getItem(LEFT_STORE));if(!saved)document.documentElement.style.setProperty('--left',(window.innerWidth>=1000?Math.min(650,Math.round(window.innerWidth*.43)):480)+'px');else if(saved<480)document.documentElement.style.setProperty('--left','480px');h.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();e.stopPropagation();const startX=e.clientX,start=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--left'))||390;h.classList.add('dragging');h.setPointerCapture?.(e.pointerId);const move=ev=>{const w=Math.max(480,Math.min(1050,start+(ev.clientX-startX)));document.documentElement.style.setProperty('--left',Math.round(w)+'px')};const up=()=>{document.removeEventListener('pointermove',move,true);document.removeEventListener('pointerup',up,true);h.classList.remove('dragging');const w=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--left'))||390;localStorage.setItem(LEFT_STORE,String(Math.round(w)))};document.addEventListener('pointermove',move,true);document.addEventListener('pointerup',up,true)})}
+const columnStore=()=>LEFT_STORE+'-columns-v1';
+const COL_SPECS={name:[105,640],date:[64,220],responsible:[90,420],status:[89,220],progress:[40,160],comment:[22,100]};
+const clampColumn=(id,n)=>Math.round(Math.max(COL_SPECS[id][0],Math.min(COL_SPECS[id][1],n)));
+export function columnDefaults(total=640){
+  // 5 gaps x 5px + 14px horizontal padding + 1px border.
+  const fixed={date:75,status:111,progress:49,comment:27};
+  const free=Math.max(195,total-40-Object.values(fixed).reduce((a,b)=>a+b,0));
+  return {name:clampColumn('name',free*.60),...fixed,responsible:clampColumn('responsible',free*.40)};
+}
+export function bindColumnResize(){
+  const gantt=document.querySelector('.modernGantt');if(!gantt)return;
+  let saved={},old=0;
+  try{saved=JSON.parse(localStorage.getItem(columnStore())||'{}')||{};old=Number(localStorage.getItem(LEFT_STORE))||0}catch{}
+  const defaults=columnDefaults(Math.max(540,old||Math.min(690,Math.round(window.innerWidth*.48))));
+  const widths=Object.fromEntries(Object.keys(COL_SPECS).map(id=>[id,Number.isFinite(saved[id])?clampColumn(id,saved[id]):defaults[id]]));
+  const apply=()=>{
+    for(const [id,w] of Object.entries(widths))gantt.style.setProperty('--col-'+id,w+'px');
+    gantt.style.setProperty('--left',(40+Object.values(widths).reduce((a,b)=>a+b,0))+'px');
+    gantt.querySelectorAll('[data-col-resize]').forEach(h=>h.setAttribute('aria-valuenow',widths[h.dataset.colResize]));
+  };
+  const persist=()=>{try{localStorage.setItem(columnStore(),JSON.stringify(widths))}catch{}};
+  apply();
+  gantt.querySelectorAll('[data-col-resize]').forEach(h=>{
+    const id=h.dataset.colResize;if(!COL_SPECS[id])return;
+    h.setAttribute('aria-valuemin',COL_SPECS[id][0]);h.setAttribute('aria-valuemax',COL_SPECS[id][1]);
+    const resize=w=>{widths[id]=clampColumn(id,w);apply()};
+    h.addEventListener('pointerdown',e=>{
+      if(e.button!==0)return;e.preventDefault();e.stopPropagation();
+      const start=e.clientX,initial=widths[id],pointer=e.pointerId;
+      h.classList.add('dragging');h.setPointerCapture?.(pointer);
+      const move=ev=>{if(ev.pointerId===pointer)resize(initial+ev.clientX-start)};
+      const finish=ev=>{
+        if(ev.pointerId!==pointer)return;
+        h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',finish);h.removeEventListener('pointercancel',finish);h.removeEventListener('lostpointercapture',finish);
+        h.classList.remove('dragging');persist();
+      };
+      h.addEventListener('pointermove',move);h.addEventListener('pointerup',finish);h.addEventListener('pointercancel',finish);h.addEventListener('lostpointercapture',finish);
+    });
+    h.addEventListener('keydown',e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();
+      resize(widths[id]+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?24:8));persist();
+    });
+    h.addEventListener('dblclick',e=>{e.preventDefault();resize(defaults[id]);persist()});
+  });
+}
 
 export function bindDnD(){document.querySelectorAll('[data-drag-task]').forEach(h=>{h.addEventListener('dragstart',e=>{runtime.dragInfo={type:'task',id:h.dataset.dragTask};e.dataTransfer.effectAllowed='move';e.stopPropagation()})});document.querySelectorAll('[data-drop-task]').forEach(row=>{row.addEventListener('dragover',e=>e.preventDefault());row.addEventListener('drop',e=>{e.preventDefault();if(!runtime.dragInfo||runtime.dragInfo.type!=='task')return;let d=current(),src=d.tasks.find(x=>x.id===runtime.dragInfo.id),target=d.tasks.find(x=>x.id===row.dataset.dropTask);if(!src||!target||src.id===target.id)return;snapshot();src.groupId=target.groupId;d.tasks=d.tasks.filter(x=>x.id!==src.id);let i=d.tasks.findIndex(x=>x.id===target.id);d.tasks.splice(i,0,src);touch(d);save();renderKeep()})});document.querySelectorAll('[data-drag-group]').forEach(row=>{row.addEventListener('dragstart',e=>{if(e.target.closest('[data-drag-task]'))return;runtime.dragInfo={type:'group',id:row.dataset.dragGroup}});row.addEventListener('dragover',e=>e.preventDefault());row.addEventListener('drop',e=>{e.preventDefault();let d=current();if(!runtime.dragInfo)return;if(runtime.dragInfo.type==='task'){let t=d.tasks.find(x=>x.id===runtime.dragInfo.id);if(t){snapshot();t.groupId=row.dataset.dragGroup;touch(d);save();renderKeep()}}else if(runtime.dragInfo.type==='group'&&runtime.dragInfo.id!==row.dataset.dragGroup){snapshot();let g=d.groups.find(x=>x.id===runtime.dragInfo.id),arr=d.groups.filter(x=>x.id!==runtime.dragInfo.id),i=arr.findIndex(x=>x.id===row.dataset.dragGroup);arr.splice(i,0,g);d.groups=arr;touch(d);save();renderKeep()}})})}
 

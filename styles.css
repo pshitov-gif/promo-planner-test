@@ -168,7 +168,6 @@
 .commentMini.hasComments{color:#7000ff}
 .commentMini.hasComments span{font-size:8px;line-height:1;font-weight:650}
 .commentMini:hover,.commentMini:focus-visible{background:#f4edff;color:#7000ff}
-.hardstopFlag{font-size:9px;font-weight:700;color:#a19bb1;flex:none}
 .modernGantt .gAxis{height:28px}
 .modernGantt.hasCalendar .gAxis{height:42px}
 .modernGantt .monthRow{position:absolute;top:0;left:0;right:0;height:18px;background:#fff;border-bottom:1px solid #efeff3;z-index:2}
@@ -191,9 +190,9 @@
 .modernGantt .bar .handle.r{right:-4px}
 .modernGantt .bar .handle.l{left:-4px}
 .modernGantt .barProgress{background:rgba(255,255,255,.3);border-radius:3px}
-.modernGantt .groupSummary{height:2px;top:13px;border-radius:1px;background:#b0acbd;opacity:1;box-shadow:none}
-.modernGantt .groupSummary i{display:block;background:#7000ff;height:2px;border-radius:1px}
-.hardstopDot{position:absolute;top:13px;transform:translate(-50%,-50%);z-index:5;border:1.4px solid var(--status,#777281);width:8px;height:8px;border-radius:50%;background:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.modernGantt .groupSummary{height:5px;top:11px;border-radius:2.5px;background:#b0acbd;opacity:1;box-shadow:none}
+.modernGantt .groupSummary i{display:block;background:#7000ff;height:100%;border-radius:2.5px}
+.hardstopDot{position:absolute;top:13px;transform:translate(-50%,-50%);z-index:5;border:1.4px solid var(--status,#777281);width:10px;height:10px;border-radius:50%;background:#fff;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
 .hardstopDot.st-todo{--status:#8f7bb2}
 .hardstopDot:hover,.hardstopDot:focus-visible{outline:2px solid #e5d8fe;outline-offset:1px}
 .hardstopDot .hardstopCount{font-size:8px;color:#8e729d;position:absolute;top:-9px;left:7px;white-space:nowrap}
@@ -226,15 +225,38 @@
 #commentForm button{border:0;border-radius:6px;width:28px;height:28px;background:#7000ff;color:#fff;cursor:pointer;font-size:17px}
 @media(max-width:800px){.modernEditor .editorInfo{margin-left:0}.modernEditor .top>.small{display:none}.modernEditor .toolbar .spacer{display:none}.modernEditor .searchControl .search{width:85px}.modernGantt .gLeft{--row-layout:minmax(0,1fr) 67px minmax(0,.85fr) 71px 37px 20px}.modernGantt .gRow .gLeft,.modernGantt .gHead .gLeft{gap:3px;padding-inline:4px}.modernEditor .toolbarMaterials{border-left:0}.commentPanel{top:115px}}
 
-/* Toolbar collapse / expand: identical centered geometric chevrons. */
-.modernEditor .collapseTools{align-items:center}
-.modernEditor .collapseTools .iconAction{
-  display:inline-grid;place-items:center;flex:0 0 25px;
-  width:25px;height:26px;line-height:0;font-size:0;padding:0;
+/* Compact toolbar: real paths, not font-dependent arrows. */
+.modernEditor .collapseTools{align-items:center;flex:none}
+.modernEditor .collapseTools .iconAction{display:flex;align-items:center;justify-content:center;flex:0 0 25px;width:25px;height:26px;padding:0;line-height:0}
+.modernEditor .collapseTools .iconAction svg,.modernEditor .teamFilter summary svg{display:block;flex:none;width:14px;height:14px}
+.modernEditor .teamFilter summary{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.modernEditor .teamFilter[open] summary svg{transform:rotate(180deg)}
+.modernEditor .toolbar .personFilter{
+  appearance:none;-webkit-appearance:none;flex:0 0 auto;width:auto;min-width:158px;max-width:250px;padding:5px 25px 5px 8px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6 8 10 12.5 6' fill='none' stroke='%235b5e68' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position:right 7px center;background-repeat:no-repeat;background-size:14px 14px;
 }
-.modernEditor .collapseTools .iconAction::before{
-  content:"";display:block;width:15px;height:15px;background-color:currentColor;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6L8 10l4.5-4' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6L8 10l4.5-4' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-.modernEditor .collapseTools [data-act="collapse-all"]::before{transform:rotate(180deg)}
+.modernEditor .toolbar .personFilter:hover{background-color:#f6f4fa;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6 8 10 12.5 6' fill='none' stroke='%235b5e68' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:right 7px center;background-repeat:no-repeat;background-size:14px 14px}
+.modernEditor .toolbar .btn,.modernEditor .toolbar .seg button{white-space:nowrap;flex-shrink:0}
+.modernEditor .toolbar .searchControl .search{min-width:0}
+/* Individual column widths; the same grid and padding for all three levels. */
+.modernGantt .gLeft{--row-layout:var(--col-name,200px) var(--col-date,75px) var(--col-responsible,135px) var(--col-status,111px) var(--col-progress,49px) var(--col-comment,27px)}
+.modernGantt .gHead .gLeft,.modernGantt .gRow .gLeft,.modernGantt .subRow .gLeft{grid-template-columns:var(--row-layout);gap:5px;padding:0 7px;flex:0 0 var(--left)}
+.modernGantt .subRow .gLeft{min-height:0}
+.modernGantt .gHead .gLeft{overflow:visible}
+.modernGantt .gHead .gLeft .nameCell{width:100%;padding-left:0}
+.gColHead{height:100%;min-width:0;display:flex;align-items:center;position:relative;white-space:nowrap;padding-right:4px;overflow:visible;text-overflow:clip}
+.gColHead>span:not(.colResize){display:block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.colResize{display:block;position:absolute;right:-4px;top:0;bottom:0;width:8px;z-index:35;cursor:col-resize;touch-action:none;outline:none}
+.colResize::after{content:"";position:absolute;top:7px;bottom:7px;left:3px;width:1px;background:#e2e1e8;border-radius:2px}
+.colResize:hover::after,.colResize.dragging::after,.colResize:focus-visible::after{width:2px;background:#7000ff}
+.modernGantt .statusCell .statusSelect{flex:1 1 auto;width:auto;min-width:0}
+.modernGantt .lateMark,.modernTable .lateMark{display:inline-flex;align-items:center;justify-content:center;min-width:11px;height:17px;cursor:help;border-radius:3px}
+.lateMark:hover,.lateMark:focus-visible{background:#fff0f1;outline:none}
+.tooltip{max-width:min(290px,calc(100vw - 16px));white-space:normal;overflow-wrap:anywhere}
+.modernGantt .hardstopDot{z-index:7}
+.modernGantt .gTask .hardstopDot{top:12.5px}
+.modernGantt .subRow .hardstopDot{top:11px}
+.modernGantt span.hardstopDot{cursor:help;pointer-events:auto}
+.subtaskHardstop{margin:4px 0;font-size:12px;color:#555663}
+.subtaskHardstop input{accent-color:#7000ff}

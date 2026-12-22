@@ -3,10 +3,10 @@ import { runtime } from './runtime.js';
 import { ROLES } from './data.js';
 import { esc, groupProgress, taskProgress } from './utils.js';
 import { calendarBase, effectiveRange, fmtDate, addDays, tLabel } from './calendar.js';
-import { responsibility, groupTeams, teamIds, statusOf, groupStatus, statusControl, compactProgress, commentButton, targetKey, late } from './planner-meta.js';
+import { responsibility, groupTeams, teamIds, statusOf, groupStatus, statusControl, compactProgress, commentButton, targetKey, late, groupLate } from './planner-meta.js';
 
 export function selectedTeams(){return (runtime.route.teams||(runtime.route.team?[runtime.route.team]:[])).filter(id=>id in ROLES)}
-export function teamFilter(){const ids=selectedTeams();return `<details class=teamFilter ${runtime.route.teamOpen?'open':''}><summary>${ids.length?`Команды: ${ids.length}`:'Команды'} <span>⌄</span></summary><div class=teamOptions><button class=btn data-team-reset>Все команды / сбросить</button>${Object.entries(ROLES).map(([id,n])=>`<label><input type=checkbox data-team-choice="${esc(id)}" ${ids.includes(id)?'checked':''}>${esc(n)}</label>`).join('')}<button class=btn data-team-close>Готово</button></div></details>`}
+export function teamFilter(){const ids=selectedTeams();return `<details class=teamFilter ${runtime.route.teamOpen?'open':''}><summary>${ids.length?`Команды: ${ids.length}`:'Команды'} <svg class=toolbarChevron viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden=true><path d="M3.5 6 8 10 12.5 6"/></svg></summary><div class=teamOptions><button class=btn data-team-reset>Все команды / сбросить</button>${Object.entries(ROLES).map(([id,n])=>`<label><input type=checkbox data-team-choice="${esc(id)}" ${ids.includes(id)?'checked':''}>${esc(n)}</label>`).join('')}<button class=btn data-team-close>Готово</button></div></details>`}
 export function visibleTasks(d){const q=(runtime.route.search||'').toLowerCase(),teams=selectedTeams();return d.tasks.filter(t=>(!q||t.name.toLowerCase().includes(q)||(t.description||'').toLowerCase().includes(q))&&(!teams.length||teamIds(t).some(id=>teams.includes(id)))&&taskAssigned(t,d.groups.find(g=>g.id===t.groupId)))}
 export function tableView(d){
   const vis=visibleTasks(d),by=Object.fromEntries(d.groups.map(g=>[g.id,[]])),collapsed=runtime.route.collapsed||{},subCollapsed=runtime.route.subCollapsed||{},base=calendarBase(d);
@@ -15,7 +15,7 @@ export function tableView(d){
   for(const g of d.groups){
     const isCol=!!collapsed[g.id],gp=groupProgress(g,d),gs=groupStatus(g,d);
     if(assigneeFilterActive()&&!(by[g.id]||[]).length&&!directlyAssigned(g))continue;
-    rows+=`<tr class=groupRow draggable=true data-drag-group="${esc(g.id)}"><td><button class=groupToggle data-toggle-group="${esc(g.id)}">${isCol?'▶':'▼'}</button></td><td><span class="groupClickable taskEllipsis" title="${esc(g.name)}" data-group-menu="${esc(g.id)}">${esc(g.name)}</span></td><td>${responsibility(g,groupTeams(g,d))}</td><td colspan=5>${dateBadge(groupRange(g,d),d)}</td><td>${statusControl(g,targetKey('group',g.id),gs,d.tasks.some(t=>t.groupId===g.id&&late(t,d,effectiveRange(t,d))))}</td><td>${compactProgress(gp)}</td><td>${commentButton(g,targetKey('group',g.id))}</td></tr>`;
+    rows+=`<tr class=groupRow draggable=true data-drag-group="${esc(g.id)}"><td><button class=groupToggle data-toggle-group="${esc(g.id)}">${isCol?'▶':'▼'}</button></td><td><span class="groupClickable taskEllipsis" title="${esc(g.name)}" data-group-menu="${esc(g.id)}">${esc(g.name)}</span></td><td>${responsibility(g,groupTeams(g,d))}</td><td colspan=5>${dateBadge(groupRange(g,d),d)}</td><td>${statusControl(g,targetKey('group',g.id),gs,groupLate(g,d))}</td><td>${compactProgress(gp)}</td><td>${commentButton(g,targetKey('group',g.id))}</td></tr>`;
     if(isCol)continue;
     for(const t of by[g.id]||[]){
       const r=effectiveRange(t,d),tp=taskProgress(t),subs=visibleSubtasks(t,g),hasSubs=subs.length>0,isSubCol=!!subCollapsed[t.id];
