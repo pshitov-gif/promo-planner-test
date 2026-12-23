@@ -1,3 +1,4 @@
+import { hiddenColumns } from './planner-features.js';
 import { rangeText } from './assignees.js';
 import { statusOf, STATUSES } from './planner-meta.js';
 import { LEFT_STORE, touch, ROLES } from './data.js';
@@ -10,12 +11,12 @@ import { esc } from './utils.js';
 import { editModal } from './dialogs.js';
 
 const columnStore=()=>LEFT_STORE+'-columns-v1';
-const COL_SPECS={name:[105,640],date:[64,220],responsible:[90,420],status:[89,220],progress:[40,160],comment:[22,100]};
+const COL_SPECS={name:[105,640],date:[64,220],responsible:[100,480],status:[96,220],progress:[40,160],comment:[52,100]};
 const clampColumn=(id,n)=>Math.round(Math.max(COL_SPECS[id][0],Math.min(COL_SPECS[id][1],n)));
 export function columnDefaults(total=640){
   // 5 gaps x 5px + 14px horizontal padding + 1px border.
-  const fixed={date:75,status:111,progress:49,comment:27};
-  const free=Math.max(195,total-40-Object.values(fixed).reduce((a,b)=>a+b,0));
+  const fixed={date:75,status:111,progress:49,comment:52};
+  const free=Math.max(225,total-40-Object.values(fixed).reduce((a,b)=>a+b,0));
   return {name:clampColumn('name',free*.60),...fixed,responsible:clampColumn('responsible',free*.40)};
 }
 export function bindColumnResize(){
@@ -23,10 +24,12 @@ export function bindColumnResize(){
   let saved={},old=0;
   try{saved=JSON.parse(localStorage.getItem(columnStore())||'{}')||{};old=Number(localStorage.getItem(LEFT_STORE))||0}catch{}
   const defaults=columnDefaults(Math.max(540,old||Math.min(690,Math.round(window.innerWidth*.48))));
+  const hidden=hiddenColumns(),visible=Object.keys(COL_SPECS).filter(id=>!hidden.includes(id));
   const widths=Object.fromEntries(Object.keys(COL_SPECS).map(id=>[id,Number.isFinite(saved[id])?clampColumn(id,saved[id]):defaults[id]]));
   const apply=()=>{
     for(const [id,w] of Object.entries(widths))gantt.style.setProperty('--col-'+id,w+'px');
-    gantt.style.setProperty('--left',(40+Object.values(widths).reduce((a,b)=>a+b,0))+'px');
+    gantt.style.setProperty('--active-row-layout',visible.map(id=>widths[id]+'px').join(' '));
+    gantt.style.setProperty('--left',(15+5*(visible.length-1)+visible.reduce((sum,id)=>sum+widths[id],0))+'px');
     gantt.querySelectorAll('[data-col-resize]').forEach(h=>h.setAttribute('aria-valuenow',widths[h.dataset.colResize]));
   };
   const persist=()=>{try{localStorage.setItem(columnStore(),JSON.stringify(widths))}catch{}};

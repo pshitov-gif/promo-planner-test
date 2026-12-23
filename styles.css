@@ -260,3 +260,52 @@
 .modernGantt span.hardstopDot{cursor:help;pointer-events:auto}
 .subtaskHardstop{margin:4px 0;font-size:12px;color:#555663}
 .subtaskHardstop input{accent-color:#7000ff}
+
+/* Shared stage accents and personal columns */
+.modernGantt .gHead .gLeft,.modernGantt .gRow .gLeft,.modernGantt .subRow .gLeft{grid-template-columns:var(--active-row-layout,var(--row-layout))}
+.modernGantt .gRow.highlightedStage .gLeft{background:color-mix(in srgb,var(--stage-highlight) 9%,white);box-shadow:inset 3px 0 var(--stage-highlight)}
+.modernGantt .gRow.highlightedStage:hover .gLeft{background:color-mix(in srgb,var(--stage-highlight) 14%,white)}
+.modernGantt .gRow.highlightedStage .rowName{font-weight:650}
+.modernTable tr.highlightedStage td{background:color-mix(in srgb,var(--stage-highlight) 8%,white)}
+.modernTable tr.highlightedStage td:first-child{box-shadow:inset 3px 0 var(--stage-highlight)}
+.modernTable tr.highlightedStage .taskEllipsis{font-weight:650}
+.highlightPicker{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;align-items:center}
+.highlightPicker label{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;gap:4px;min-width:46px;cursor:pointer;margin:0;font-size:10px;text-align:center}
+.highlightPicker input{position:absolute;opacity:0;width:1px;height:1px}
+.highlightSwatch{height:25px;width:25px;border-radius:6px;display:block;background:var(--swatch);border:1px solid #d9d9e2}
+.highlightSwatch.noHighlight{background:linear-gradient(135deg,#fff 46%,#9995a5 48%,#9995a5 52%,#fff 54%)}
+.highlightPicker input:checked+.highlightSwatch{outline:2px solid #716582;outline-offset:2px}
+.highlightPicker input:focus-visible+.highlightSwatch{outline:2px solid #7000ff;outline-offset:2px}
+.highlightPicker .swatchName{font-size:9px;color:#666}
+.modernEditor .columnFilter summary{font-size:11.5px;gap:4px!important}
+.modernEditor .columnFilter .columnsIcon{flex:none;transform:none!important}
+.modernEditor .columnFilter .teamOptions{min-width:150px}
+.modernEditor .columnFilter .teamOptions label{white-space:nowrap}
+.modernEditor .toolbar .columnFilter{flex:none}
+.statusCell{display:grid;grid-template-columns:6px minmax(0,1fr) 12px;column-gap:4px;width:100%;align-items:center}
+.statusCell .statusSelect,.modernGantt .statusCell .statusSelect{width:100%;min-width:0}
+.statusCell .statusRead{width:100%;min-width:0}
+.statusCell .lateMark,.statusCell .latePlaceholder{width:12px;min-width:12px;justify-self:end}
+.modernTable .statusCell{min-width:100px}
+.rowActions{display:flex;justify-content:flex-end;align-items:center;gap:2px;min-width:0}
+.materialMini{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:1px;color:#7000ff;cursor:pointer;min-width:20px;height:20px;padding:0;border-radius:4px;flex:none}
+.materialMini svg{width:12px;height:12px;flex:none}
+.materialMini span{font-size:8px;font-weight:650}
+.materialMini:hover,.materialMini:focus-visible{background:#f1eaff;outline:none}
+.rowActions .commentMini{flex:0 0 22px}
+.linkedMaterials>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eeedf3}
+.linkedMaterials>div>span{min-width:0;overflow-wrap:anywhere}
+.linkedMaterials small{display:block;color:#797887;margin-top:3px;font-size:11px}
+.commentList article{position:relative}
+.commentActions{display:flex;gap:3px;justify-content:flex-end;margin-top:4px}
+.commentActions button{border:0;color:#777582;background:transparent;width:22px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.commentActions button:hover{color:#7000ff;background:#f5efff}
+.commentActions [data-comment-delete]:hover{color:#c63b47;background:#fff0f1}
+.commentEdited{display:block;color:#9995a4;font-size:9px;margin-top:4px}
+.commentEditForm textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #d9c9f5;border-radius:6px;padding:7px;font:inherit;font-size:12px;margin:6px 0}
+.commentEditForm>div{display:flex;justify-content:flex-end;gap:5px}
+.commentEditForm .btn{font-size:10px;padding:4px 7px}
+.copyPlanWarning{margin:8px 0;padding:9px 12px;background:#fff3e7;color:#9c4c05;font-size:12px;border-radius:6px}
+.responsibility b{max-width:78%}
+.responsibility.noPeople b{max-width:100%}
+.responsibility .teamExtra{flex:none;margin-left:3px;color:#6d6879;font-size:10px;font-weight:600}
