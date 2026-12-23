@@ -309,3 +309,21 @@
 .responsibility b{max-width:78%}
 .responsibility.noPeople b{max-width:100%}
 .responsibility .teamExtra{flex:none;margin-left:3px;color:#6d6879;font-size:10px;font-weight:600}
+
+/* Group accents are independent of their child stages. */
+.modernGantt .gRow.highlightedGroup .gLeft{background:color-mix(in srgb,var(--stage-highlight) 9%,white);box-shadow:inset 3px 0 var(--stage-highlight)}
+.modernGantt .gRow.highlightedGroup:hover .gLeft{background:color-mix(in srgb,var(--stage-highlight) 14%,white)}
+.modernTable tr.highlightedGroup td{background:color-mix(in srgb,var(--stage-highlight) 8%,white)}
+.modernTable tr.highlightedGroup td:first-child{box-shadow:inset 3px 0 var(--stage-highlight)}
+.modernGantt .customGroupSummary i{background:rgba(255,255,255,.4)}
+/* Optional labels remain within the date range and never intercept drag/resize. */
+.modernGantt.showBarLabels .bar{height:17px;top:4px}
+.modernGantt.showBarLabels .groupSummary{height:17px;top:5px;border-radius:3px}
+.modernGantt.showBarLabels .barLabel{left:0;right:0;top:0;bottom:0;box-sizing:border-box;padding:0 5px;border-radius:3px;font-size:10px;line-height:17px;font-weight:550;color:#fff;background:rgba(0,0,0,.28);text-shadow:0 1px 2px #0004;z-index:1}
+.modernGantt.showBarLabels .bar.done{opacity:.72}
+.modernGantt.showBarLabels .bar .handle{height:23px}
+.modernGantt.showBarLabels .gGroup .hardstopDot,.modernGantt.showBarLabels .gTask .hardstopDot{top:21px}
+.modernGantt.showBarLabels .hardstopDot .hardstopCount{top:-6px}
+.modernEditor .columnFilter .teamOptions{min-width:190px}
+.viewMenuHeading{font-size:10px;color:#91909b;padding:4px 8px 0}
+.viewMenuDivider{height:1px;background:#eeeef3;margin:3px 2px}

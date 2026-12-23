@@ -206,6 +206,10 @@ export function resetExecution(item){
 export function recordPlannerChanges(prev,next){
   for(const [key,d] of Object.entries(next.templates||{})){
     const before=prev?.templates?.[key];if(!before)continue;
+    for(const g of d.groups||[]){
+      const old=before.groups?.find(x=>x.id===g.id);
+      if(old&&g.highlight!==old.highlight)addHistoryEntry({scenario:d.label,kind:'group',item:g.name,change:'Цвет выделения изменён',before:HIGHLIGHTS[old.highlight]?.[0]||'Без выделения',after:HIGHLIGHTS[g.highlight]?.[0]||'Без выделения'},next);
+    }
     for(const t of d.tasks||[]){
       const old=before.tasks?.find(x=>x.id===t.id);if(!old)continue;
       const log=(item,prior,name)=>{

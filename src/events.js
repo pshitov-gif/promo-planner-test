@@ -1,4 +1,4 @@
-import { hiddenColumns, setHiddenColumns } from './planner-features.js';
+import { hiddenColumns, setHiddenColumns, setBarLabelsVisible } from './planner-features.js';
 import { bindRowMaterials } from './material-links.js';
 import { runtime } from './runtime.js';
 import { snapshot, renderKeep, doUndo } from './history.js';
@@ -22,6 +22,8 @@ function bindColumns(){
    const ids=new Set(hiddenColumns());if(el.checked)ids.delete(el.dataset.columnChoice);else ids.add(el.dataset.columnChoice);
    setHiddenColumns([...ids]);runtime.route.columnsOpen=true;renderKeep();
  });
+ const labels=menu.querySelector('[data-bar-labels]');
+ if(labels)labels.onchange=()=>{setBarLabelsVisible(labels.checked);runtime.route.columnsOpen=true;renderKeep()};
  menu.querySelector('[data-column-reset]').onclick=()=>{setHiddenColumns([]);runtime.route.columnsOpen=true;renderKeep()};
  menu.querySelector('[data-column-close]').onclick=()=>{menu.open=false;runtime.route.columnsOpen=false};
 }
